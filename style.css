@@ -1,5 +1,5 @@
 /* ============================================================
-   趣味做菜网站 - 全局样式（v0.3 美观优化版）
+   趣味做菜网站 - 全局样式（v1.4）
    ============================================================ */
 
 :root {
@@ -32,6 +32,11 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+  background-image: url("shiguang/images/kitchen-pattern.png");
+  background-size: 500px;
+  background-repeat: repeat;
+  background-blend-mode: overlay;
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   line-height: 1.6;
@@ -67,12 +72,8 @@ body {
   box-shadow: 0 6px 22px rgba(255,107,53,0.4);
 }
 .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
-.btn-outline {
-  background: transparent; color: var(--secondary);
-  border: 2px solid var(--secondary);
-}
+.btn-outline { background: transparent; color: var(--secondary); border: 2px solid var(--secondary); }
 .btn-outline:hover { background: var(--secondary); color: white; }
-/* 结果页重新手动搭配按钮 */
 .btn-secondary { background: var(--secondary); color: white; }
 .btn-secondary:hover { background: #003B6F; transform: translateY(-2px); }
 
@@ -89,7 +90,7 @@ body {
   background: #E0E0E0; color: white;
   transition: var(--transition);
 }
-.step.active .step-num { background: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,53,0.2); }
+.step.active .step-num { background: var(--primary); }
 .step.done .step-num { background: var(--success); }
 .step.active { color: var(--primary); font-weight: 600; }
 .step.done { color: var(--success); }
@@ -98,7 +99,6 @@ body {
 
 /* ---- 卡片网格 ---- */
 .grid { display: grid; gap: 10px; margin: 16px 0; }
-
 .card {
   background: var(--card-bg);
   border: 2px solid #EEE;
@@ -111,22 +111,11 @@ body {
   position: relative;
   overflow: hidden;
 }
-.card::after {
-  content: '';
-  position: absolute; inset: 0;
-  background: linear-gradient(135deg, transparent, rgba(255,107,53,0.03));
-  opacity: 0; transition: var(--transition);
-}
-.card:hover {
-  border-color: var(--primary-light);
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-3px);
-}
-.card:hover::after { opacity: 1; }
+.card:hover { border-color: var(--primary-light); box-shadow: var(--shadow-hover); transform: translateY(-3px); }
 .card.selected {
   border-color: var(--primary);
   background: linear-gradient(135deg, #FFF5F0, #FFE8DD);
-  box-shadow: var(--shadow-active);
+  box-shadow: 0 6px 25px rgba(255,107,53,0.3), inset 0 0 20px rgba(255,107,53,0.05);
 }
 .card .emoji { font-size: 2rem; display: block; margin-bottom: 5px; }
 .card .name { font-size: 0.9rem; font-weight: 600; }
@@ -135,6 +124,11 @@ body {
   border-radius: 20px; background: #F0F0F0; color: var(--text-light); margin-top: 3px;
   transition: var(--transition-fast);
 }
+.card[data-category="素菜"] .category-tag { background: #E8F5E9; color: #2E7D32; }
+.card[data-category="肉类"] .category-tag { background: #FFEBEE; color: #C62828; }
+.card[data-category="海鲜"] .category-tag { background: #E3F2FD; color: #1565C0; }
+.card[data-category="主食"] .category-tag { background: #FFF8E1; color: #F57F17; }
+.card[data-category="调料"] .category-tag { background: #F3E5F5; color: #7B1FA2; }
 .card.selected .category-tag { background: rgba(255,107,53,0.15); color: var(--primary); }
 .card .desc { font-size: 0.7rem; color: var(--text-light); margin-top: 3px; line-height: 1.4; }
 
@@ -161,7 +155,7 @@ body {
   transition: var(--transition);
 }
 .filter-btn:hover { border-color: var(--primary-light); }
-.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 8px rgba(255,107,53,0.25); }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 10px rgba(255,107,53,0.3); }
 
 /* ---- 食材标签行 ---- */
 .ingredients-summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0; }
@@ -179,6 +173,7 @@ body {
   box-shadow: var(--shadow);
   padding: 16px;
   margin-bottom: 14px;
+  border-left: 3px solid var(--primary-light);
 }
 .sidebar-card h3 {
   font-size: 0.82rem; font-weight: 700; color: var(--secondary);
@@ -198,33 +193,27 @@ body {
 .match-badge { display: inline-block; font-size: 0.6rem; padding: 1px 8px; border-radius: 10px; margin-top: 3px; }
 .match-exact { background: #E8F5E9; color: #2E7D32; }
 .match-partial { background: #FFF3E0; color: #E65100; }
-
-/* ---- 进度条（侧边栏用） ---- */
 .progress-container { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .progress-bar-bg { flex: 1; height: 5px; background: #EDEDED; border-radius: 3px; overflow: hidden; }
-.progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+.progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
 .progress-label { font-size: 0.68rem; font-weight: 700; min-width: 30px; text-align: right; }
 
 /* ---- 结果页 ---- */
 .result-wrapper { max-width: 720px; margin: 0 auto; }
 .section-title { font-size: 0.95rem; font-weight: 700; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-
 .dish-hero {
-  background: linear-gradient(135deg, #FFF0E8, #FFE0CC);
+  background: linear-gradient(135deg, #FFF0E8, #FFD8BF, #FFE0CC);
   border-radius: var(--border-radius-lg);
   padding: 36px 28px; text-align: center;
   margin-bottom: 16px;
   position: relative; overflow: hidden;
+  box-shadow: 0 6px 30px rgba(199,81,43,0.12);
+  transition: box-shadow 0.4s ease;
 }
-.dish-hero::before {
-  content: ''; position: absolute; top: -60px; right: -60px;
-  width: 150px; height: 150px; border-radius: 50%;
-  background: rgba(255,255,255,0.15);
-}
+.dish-hero:hover { box-shadow: 0 8px 40px rgba(199,81,43,0.2); }
 .dish-hero .dish-emoji { font-size: 3.2rem; }
 .dish-hero .dish-name { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 10px 0 6px; }
 .dish-hero .dish-desc { color: #888; font-size: 0.95rem; }
-
 .review-card {
   background: white; border-radius: var(--border-radius-lg);
   padding: 28px; margin-bottom: 16px;
@@ -232,7 +221,6 @@ body {
   text-align: center;
 }
 .review-card .review-text { font-size: 0.98rem; line-height: 1.9; color: var(--text); }
-
 .tag-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
 .tag {
   display: inline-flex; align-items: center; gap: 3px;
@@ -241,7 +229,6 @@ body {
   box-shadow: 0 2px 6px rgba(0,0,0,0.05);
 }
 .tag.method-tag { background: #E8F4FD; }
-
 .real-food-card {
   background: linear-gradient(135deg, #F5F9FF, #EBF3FF);
   border-radius: var(--border-radius-lg);
@@ -250,21 +237,35 @@ body {
 }
 .real-food-card .real-name { font-size: 1.2rem; font-weight: 700; color: var(--secondary); }
 .real-food-card p { color: var(--text-secondary); font-size: 0.92rem; margin-top: 8px; line-height: 1.7; }
-
 .random-fallback {
   background: linear-gradient(135deg, #F5F0FF, #EDE4FF);
   border-radius: var(--border-radius-lg);
   padding: 24px; margin-bottom: 16px;
 }
-
 .result-actions { display: flex; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
 
-/* ---- 起始页 ---- */
+/* ---- 起始页（⑤按钮居中+圆形模糊背景） ---- */
 .hero {
   display: flex; flex-direction: column; align-items: center;
   justify-content: center; min-height: 80vh; text-align: center; padding: 20px;
-  background: radial-gradient(circle at 50% 40%, #FFF5EC 0%, transparent 60%);
+  position: relative;
 }
+/* 圆形模糊光晕 */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,87,0.25) 0%, rgba(255,107,53,0.10) 40%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 0;
+}
+/* 让所有子元素在光晕之上 */
+.hero > * { position: relative; z-index: 1; }
 .hero .main-emoji { font-size: 4.5rem; margin-bottom: 16px; animation: bounce 2s ease-in-out infinite; }
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
@@ -273,54 +274,7 @@ body {
 .hero h1 { font-size: 2.4rem; color: var(--secondary); margin-bottom: 8px; }
 .hero p { font-size: 1.05rem; color: var(--text-light); max-width: 420px; margin-bottom: 28px; }
 
-/* ---- 错误页 ---- */
-.error-page { text-align: center; padding: 60px 20px; }
-.error-page h2 { font-size: 1.6rem; color: var(--primary); margin-bottom: 14px; }
-.error-page p { color: var(--text-light); margin-bottom: 22px; }
-
-/* ---- 响应式 ---- */
-@media (max-width: 600px) {
-  .container { padding: 12px 14px 30px; }
-  .grid { gap: 8px; }
-  .card .emoji { font-size: 1.5rem; }
-  .card .name { font-size: 0.8rem; }
-  .dish-hero .dish-name { font-size: 1.5rem; }
-  .hero h1 { font-size: 1.7rem; }
-  .hero .main-emoji { font-size: 3.2rem; }
-  .header h1 { font-size: 1.5rem; }
-  .progress-bar { gap: 6px; }
-  .step { font-size: 0.7rem; }
-  .step-divider { width: 18px; }
-  .btn { padding: 10px 24px; font-size: 0.95rem; }
-}
-
-/* ===== 0.6 新增特效 ===== */
-
-/* ⑤ 页面加载淡入动画 */
-body { animation: pageFadeIn 0.3s ease; }
-@keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* 卡片入场逐帧动画 */
-.grid .card {
-  animation: cardPopIn 0.35s ease backwards;
-}
-.grid .card:nth-child(1) { animation-delay: 0.02s; }
-.grid .card:nth-child(2) { animation-delay: 0.04s; }
-.grid .card:nth-child(3) { animation-delay: 0.06s; }
-.grid .card:nth-child(4) { animation-delay: 0.08s; }
-.grid .card:nth-child(5) { animation-delay: 0.10s; }
-.grid .card:nth-child(6) { animation-delay: 0.12s; }
-.grid .card:nth-child(7) { animation-delay: 0.14s; }
-.grid .card:nth-child(8) { animation-delay: 0.16s; }
-@keyframes cardPopIn {
-  from { opacity: 0; transform: scale(0.9) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* ⑥ 首页随机按钮悬浮特效 */
+/* 首页按钮悬浮特效 */
 .hero .btn-primary {
   position: relative;
   overflow: hidden;
@@ -335,83 +289,81 @@ body { animation: pageFadeIn 0.3s ease; }
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
-.hero .btn-primary:hover::after {
-  opacity: 1;
-}
-.hero .btn-primary:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 8px 30px rgba(255,107,53,0.5);
-}
+.hero .btn-primary:hover::after { opacity: 1; }
+.hero .btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(255,107,53,0.5); }
 
-/* 结果页按钮进场动画 */
-.result-actions .btn {
-  animation: btnSlideUp 0.4s ease backwards;
-}
-.result-actions .btn:nth-child(1) { animation-delay: 0.1s; }
-.result-actions .btn:nth-child(2) { animation-delay: 0.2s; }
-.result-actions .btn:nth-child(3) { animation-delay: 0.3s; }
-.result-actions .btn:nth-child(4) { animation-delay: 0.4s; }
-@keyframes btnSlideUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* ---- 错误页 ---- */
+.error-page { text-align: center; padding: 60px 20px; }
+.error-page h2 { font-size: 1.6rem; color: var(--primary); margin-bottom: 14px; }
+.error-page p { color: var(--text-light); margin-bottom: 22px; }
 
-/* 搜索框焦点高亮 */
-#searchBox:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px rgba(255,107,53,0.15);
+/* ---- 食光机页面样式覆盖 ---- */
+.back-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: rgba(255,255,255,0.8);
+  border: 1.5px solid var(--primary-light);
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
+.back-home-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.topbar .brand-text h1 { color: var(--primary); }
+.topbar .brand-text p { color: var(--text-light); }
+.panel, .recipe-card { border-radius: var(--border-radius); box-shadow: var(--shadow); }
+.primary-btn { background: var(--primary); border-radius: 50px; }
+.primary-btn:hover { background: var(--primary-dark); }
+.tag-btn.selected { background: var(--primary); border-color: var(--primary); }
+.footer { color: var(--text-light); }
 
-/* 进度条进度动画 */
-.progress-bar-fill {
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* ---- 页面动画 ---- */
+body { animation: pageFadeIn 0.3s ease; }
+@keyframes pageFadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.grid .card { animation: cardPopIn 0.35s ease backwards; }
+.grid .card:nth-child(1) { animation-delay:0.02s; }
+.grid .card:nth-child(2) { animation-delay:0.04s; }
+.grid .card:nth-child(3) { animation-delay:0.06s; }
+.grid .card:nth-child(4) { animation-delay:0.08s; }
+.grid .card:nth-child(5) { animation-delay:0.10s; }
+.grid .card:nth-child(6) { animation-delay:0.12s; }
+.grid .card:nth-child(7) { animation-delay:0.14s; }
+.grid .card:nth-child(8) { animation-delay:0.16s; }
+@keyframes cardPopIn { from { opacity:0; transform:scale(0.9) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
+.result-actions .btn { animation: btnSlideUp 0.4s ease backwards; }
+.result-actions .btn:nth-child(1) { animation-delay:0.1s; }
+.result-actions .btn:nth-child(2) { animation-delay:0.2s; }
+.result-actions .btn:nth-child(3) { animation-delay:0.3s; }
+.result-actions .btn:nth-child(4) { animation-delay:0.4s; }
+@keyframes btnSlideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.dish-hero, .review-card, .real-food-card, .random-fallback { animation: cardFadeUp 0.45s ease backwards; }
+.dish-hero { animation-delay:0.05s; }
+.review-card { animation-delay:0.15s; }
+.random-fallback { animation-delay:0.25s; }
+.real-food-card { animation-delay:0.35s; }
+@keyframes cardFadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.dish-hero, .review-card, .real-food-card, .random-fallback { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.dish-hero:hover, .review-card:hover, .real-food-card:hover, .random-fallback:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(199,81,43,0.15); }
 
-/* 结果页卡片入场 */
-.result-card, .dish-hero, .review-card, .real-food-card, .random-fallback {
-  animation: cardFadeUp 0.45s ease backwards;
-}
-.result-card:nth-child(1), .dish-hero { animation-delay: 0.05s; }
-.result-card:nth-child(2), .review-card { animation-delay: 0.15s; }
-.result-card:nth-child(3), .random-fallback { animation-delay: 0.25s; }
-.result-card:nth-child(4), .real-food-card { animation-delay: 0.35s; }
-@keyframes cardFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ===== 0.8 暖色特效 ===== */
-
-/* 选中卡片的温暖光晕 */
-.card.selected {
-  box-shadow: 0 6px 25px rgba(255, 107, 53, 0.3), inset 0 0 20px rgba(255, 107, 53, 0.05);
-}
-
-/* 侧边栏卡片暖色边 */
-.sidebar-card {
-  border-left: 3px solid var(--primary-light);
-}
-
-/* 按钮按压反馈 */
-.btn:active {
-  transform: scale(0.96) !important;
-}
-
-/* 分类按钮选中时暖色高亮 */
-.filter-btn.active {
-  box-shadow: 0 2px 10px rgba(255, 107, 53, 0.3);
-}
-
-/* 首页背景暖色光晕 */
-.hero {
-  background: radial-gradient(circle at 50% 35%, #FFE8D0 0%, #FFF5EB 40%, transparent 70%);
-}
-
-/* 结果页卡片 hover 微动 */
-.dish-hero, .review-card, .real-food-card, .random-fallback {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.dish-hero:hover, .review-card:hover, .real-food-card:hover, .random-fallback:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(199, 81, 43, 0.15);
+/* ---- 响应式 ---- */
+@media (max-width: 600px) {
+  .container { padding: 12px 14px 30px; }
+  .grid { gap: 8px; }
+  .card .emoji { font-size: 1.5rem; }
+  .card .name { font-size: 0.8rem; }
+  .dish-hero .dish-name { font-size: 1.5rem; }
+  .hero h1 { font-size: 1.7rem; }
+  .hero .main-emoji { font-size: 3.2rem; }
+  .hero::before { width: 350px; height: 350px; }
+  .header h1 { font-size: 1.5rem; }
+  .progress-bar { gap: 6px; }
+  .step { font-size: 0.7rem; }
+  .step-divider { width: 18px; }
+  .btn { padding: 10px 24px; font-size: 0.95rem; }
 }

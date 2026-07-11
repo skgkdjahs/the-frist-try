@@ -725,10 +725,10 @@ function getSelectionFromURL() {
 
 // 生成跳转URL
 function buildNextURL(page, ingredients, methods) {
-  const params = new URLSearchParams();
+  var params = new URLSearchParams();
   if (ingredients.length) params.set('ings', ingredients.join(','));
   if (methods.length) params.set('methods', methods.join(','));
-  return `${page}?${params.toString()}`;
+  return page + '?' + params.toString();
 }
 
 // ==================== 随机生成（一键随机） ====================

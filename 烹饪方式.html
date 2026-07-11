@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>选择烹饪方式</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选择烹饪方式</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
     .page-with-sidebar { display: flex; gap: 20px; align-items: flex-start; }
     .main-area { flex: 1; min-width: 0; }
     .sidebar { width: 270px; flex-shrink: 0; position: sticky; top: 20px; }
@@ -104,10 +104,10 @@
       .main-area .card { padding: 10px 6px; }
       .main-area .card .emoji { font-size: 1.5rem; }
     }
-  </style>
+    </style>
 </head>
 <body>
-  <div class="container">
+    <div class="container">
     <div class="progress-bar">
       <div class="step done"><span class="step-num">&#10003;</span> 开始</div>
       <div class="step-divider"></div>
@@ -152,10 +152,10 @@
         </div>
       </div>
     </div>
-  </div>
+    </div>
 
-  <script src="data.js"></script>
-  <script>
+    <script src="data.js"></script>
+    <script>
     var params = getSelectionFromURL();
     var ingredients = (params.ingredients || []).slice(); // 拷贝
     var selected = [];
@@ -329,6 +329,6 @@
     renderIngredientBar();
     renderGrid();
     updateSidebar();
-  </script>
+    </script>
 </body>
 </html>

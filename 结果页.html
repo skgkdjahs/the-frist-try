@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>你的专属菜品</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你的专属菜品</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
     .result-wrapper { max-width: 720px; margin: 0 auto; }
     .section-title { font-size: 0.95rem; font-weight: 700; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
     .dish-hero {
@@ -53,10 +53,10 @@
       padding: 24px; margin-bottom: 16px;
     }
     .result-actions { display: flex; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
-  </style>
+    </style>
 </head>
 <body>
-  <div class="container result-wrapper">
+    <div class="container result-wrapper">
     <div class="progress-bar">
       <div class="step done"><span class="step-num">&#10003;</span> 开始</div>
       <div class="step-divider"></div>
@@ -75,10 +75,10 @@
       <button class="btn btn-secondary" style="background:var(--secondary-light);" onclick="restart()">重新选食材 &#128221;</button>
       <button class="btn btn-outline" onclick="endIt()">回到首页 &#128075;</button>
     </div>
-  </div>
+    </div>
 
-  <script src="data.js"></script>
-  <script>
+    <script src="data.js"></script>
+    <script>
     var params = getSelectionFromURL();
     var ingredients = params.ingredients;
     var methods = params.methods;
@@ -260,6 +260,6 @@
     }
     function randomAgain() { window.location.href = getRandomResultURL(); }
     function endIt() { window.location.href = 'index.html'; }
-  </script>
+    </script>
 </body>
 </html>
