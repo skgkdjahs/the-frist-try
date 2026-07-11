@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>选择食材</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-with-sidebar { display: flex; gap: 20px; align-items: flex-start; }
+    .main-area { flex: 1; min-width: 0; }
+    .sidebar { width: 270px; flex-shrink: 0; position: sticky; top: 20px; }
+    .sidebar-card {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .sidebar-card h3 {
+      font-size: 0.82rem; font-weight: 700; color: var(--secondary);
+      margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+    }
+    .sidebar-dish { padding: 9px 0; border-bottom: 1px solid #F0F0F0; }
+    .sidebar-dish:last-child { border-bottom: none; }
+    .sidebar-dish .dish-title { font-weight: 700; font-size: 0.86rem; color: var(--primary); cursor: pointer; }
+    .sidebar-dish .dish-title:hover { text-decoration: underline; color: #E55A2B; }
+    .sidebar-dish .dish-meta { font-size: 0.7rem; color: var(--text-light); margin-top: 2px; line-height: 1.5; }
+    .sidebar-dish .dish-detail {
+      font-size: 0.68rem; color: #999; margin-top: 3px;
+      line-height: 1.5; background: #FAFAFA;
+      border-radius: 6px; padding: 4px 8px;
+    }
+    .sidebar-empty { font-size: 0.78rem; color: var(--text-light); text-align: center; padding: 12px 0; }
+    .match-badge { display: inline-block; font-size: 0.6rem; padding: 1px 8px; border-radius: 10px; margin-top: 3px; }
+    .match-exact { background: #E8F5E9; color: #2E7D32; }
+    .match-partial { background: #FFF3E0; color: #E65100; }
+    .progress-container { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .progress-bar-bg { flex: 1; height: 5px; background: #EDEDED; border-radius: 3px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+    .progress-label { font-size: 0.68rem; font-weight: 700; min-width: 30px; text-align: right; }
+    /* 食材卡片缩小 */
+    .main-area .grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+    .main-area .card { padding: 12px 8px; }
+    .main-area .card .emoji { font-size: 1.8rem; }
+    .main-area .card .name { font-size: 0.85rem; }
+    /* 品类色标签 */
+    .card[data-category="素菜"] .category-tag { background: #E8F5E9; color: #2E7D32; }
+    .card[data-category="肉类"] .category-tag { background: #FFEBEE; color: #C62828; }
+    .card[data-category="海鲜"] .category-tag { background: #E3F2FD; color: #1565C0; }
+    .card[data-category="主食"] .category-tag { background: #FFF8E1; color: #F57F17; }
+    .card[data-category="调料"] .category-tag { background: #F3E5F5; color: #7B1FA2; }
+    @media (max-width: 768px) {
+      .page-with-sidebar { flex-direction: column; }
+      .sidebar { width: 100%; position: static; }
+      .main-area .grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+      .main-area .card { padding: 10px 6px; }
+      .main-area .card .emoji { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="progress-bar">
+      <div class="step done"><span class="step-num">&#10003;</span> 开始</div>
+      <div class="step-divider"></div>
+      <div class="step active"><span class="step-num">1</span> 选食材</div>
+      <div class="step-divider"></div>
+      <div class="step"><span class="step-num">2</span> 烹饪方式</div>
+      <div class="step-divider"></div>
+      <div class="step"><span class="step-num">3</span> 结果</div>
+    </div>
+
+    <div class="page-with-sidebar">
+      <div class="main-area">
+        <div class="header" style="padding-top:0;">
+          <h1>&#129396; 选择食材</h1>
+          <p class="subtitle">选 1~5 样你手边有的食材</p>
+        </div>
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-filter="all">全部</button>
+        </div>
+        <div style="margin: 10px 0;">
+          <input type="text" id="searchBox" placeholder="&#128269; 搜索食材名称..." oninput="searchIngredients(this.value)" style="width:100%;padding:8px 14px;border:1.5px solid #DDD;border-radius:20px;font-size:0.88rem;outline:none;transition:border-color 0.3s;box-sizing:border-box;">
+        </div>
+        <div class="selection-hint">
+          已选 <strong id="countDisplay">0</strong> 种食材（至少 1 种，最多 5 种）
+        </div>
+        <div class="grid" id="ingredientGrid"></div>
+        <div class="actions">
+          <button class="btn btn-outline" onclick="goBack()">&#8592; 返回首页</button>
+          <button class="btn btn-primary" id="nextBtn" disabled onclick="goNext()">选择烹饪方式 &#8594;</button>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="sidebar-card" id="randomDishes">
+          <h3>&#127919; 今日推荐</h3>
+          <div id="randomDishList"></div>
+        </div>
+        <div class="sidebar-card" id="guideDishes" style="display:none;">
+          <h3>&#129463; 你选的食材可以做成</h3>
+          <div id="guideDishList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    var selected = [];
+    var currentFilter = 'all';
+
+    // ======= 分类过滤 =======
+    function initFilters() {
+      var categories = [];
+      for (var i = 0; i < INGREDIENTS.length; i++) {
+        if (categories.indexOf(INGREDIENTS[i].category) === -1) {
+          categories.push(INGREDIENTS[i].category);
+        }
+      }
+      var bar = document.getElementById('filterBar');
+      for (var j = 0; j < categories.length; j++) {
+        var btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.setAttribute('data-filter', categories[j]);
+        btn.textContent = categories[j];
+        btn.onclick = (function(cat) { return function() { setFilter(cat); }; })(categories[j]);
+        bar.appendChild(btn);
+      }
+    }
+
+    function setFilter(cat) {
+      currentFilter = cat;
+      var btns = document.querySelectorAll('.filter-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = 'filter-btn' + (btns[i].getAttribute('data-filter') === cat ? ' active' : '');
+      }
+      renderGrid();
+    }
+
+    // ======= 食材网格 =======
+    function renderGrid() {
+      var grid = document.getElementById('ingredientGrid');
+      var list = (currentFilter === 'all') ? INGREDIENTS : [];
+      if (currentFilter !== 'all') {
+        for (var i = 0; i < INGREDIENTS.length; i++) {
+          if (INGREDIENTS[i].category === currentFilter) list.push(INGREDIENTS[i]);
+        }
+      }
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var ing = list[i];
+        var isSel = (selected.indexOf(ing.id) !== -1);
+        html += '<div class="card' + (isSel ? ' selected' : '') + '" data-category="' + ing.category + '" onclick="toggleIngredient(\'' + ing.id + '\')">';
+        html += '<span class="emoji">' + ing.emoji + '</span>';
+        html += '<span class="name">' + ing.name + '</span>';
+        html += '<span class="category-tag">' + ing.category + '</span>';
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function toggleIngredient(id) {
+      var idx = selected.indexOf(id);
+      if (idx >= 0) {
+        selected.splice(idx, 1);
+      } else {
+        if (selected.length >= 5) {
+          alert('最多选 5 种食材哦！先取消一个再选新的吧 \uD83D\uDE0A');
+          return;
+        }
+        selected.push(id);
+      }
+      updateUI();
+      updateSidebarDishes();
+    }
+
+    function updateUI() {
+      document.getElementById('countDisplay').textContent = selected.length;
+      document.getElementById('nextBtn').disabled = (selected.length < 1);
+      renderGrid();
+    }
+
+    // ======= 搜索食材 =======
+    function searchIngredients(query) {
+      var box = document.getElementById('searchBox');
+      var q = query.trim().toLowerCase();
+      if (q === '') {
+        // 清空搜索时回到当前分类
+        renderGrid();
+        return;
+      }
+      var grid = document.getElementById('ingredientGrid');
+      var html = '';
+      for (var i = 0; i < INGREDIENTS.length; i++) {
+        var ing = INGREDIENTS[i];
+        if (ing.name.indexOf(q) !== -1 || ing.category.indexOf(q) !== -1) {
+          var isSel = (selected.indexOf(ing.id) !== -1);
+          html += '<div class="card' + (isSel ? ' selected' : '') + '" data-category="' + ing.category + '" onclick="toggleIngredient(\'' + ing.id + '\')">';
+          html += '<span class="emoji">' + ing.emoji + '</span>';
+          html += '<span class="name">' + ing.name + '</span>';
+          html += '<span class="category-tag">' + ing.category + '</span>';
+          html += '</div>';
+        }
+      }
+      grid.innerHTML = html || '<div style="text-align:center;padding:30px;color:var(--text-light);">没有找到「' + q + '」相关的食材</div>';
+    }
+
+    // ======= 侧边栏：今日推荐（优化版：每次5道，覆盖不同品类） =======
+    function renderRandomDishes() {
+      // 按品类分组
+      var byCat = {};
+      for (var i = 0; i < SPECIAL_COMBOS.length; i++) {
+        var c = SPECIAL_COMBOS[i];
+        // 通过第一个食材判断品类
+        var firstIng = getIngredient(c.ingredients[0]);
+        var cat = firstIng ? firstIng.category : '其他';
+        if (!byCat[cat]) byCat[cat] = [];
+        byCat[cat].push(c);
+      }
+      // 从各品类随机取菜，凑够5道
+      var cats = Object.keys(byCat);
+      var picked = [];
+      var used = {};
+      // 轮流从每个品类取一道
+      var maxPer = Math.ceil(5 / cats.length);
+      for (var ci = 0; ci < cats.length && picked.length < 5; ci++) {
+        var catDishes = byCat[cats[ci]];
+        // 打乱
+        var shuffled = catDishes.slice().sort(function() { return Math.random() - 0.5; });
+        for (var j = 0; j < shuffled.length && picked.length < 5; j++) {
+          if (!used[shuffled[j].name]) {
+            used[shuffled[j].name] = true;
+            picked.push(shuffled[j]);
+          }
+        }
+      }
+
+      var list = document.getElementById('randomDishList');
+      var html = '';
+      for (var i = 0; i < picked.length; i++) {
+        var d = picked[i];
+        var methodNames = [];
+        for (var j = 0; j < d.methods.length; j++) {
+          var m = getMethod(d.methods[j]);
+          methodNames.push(m ? m.name : d.methods[j]);
+        }
+        html += '<div class="sidebar-dish">';
+        html += '<div class="dish-title" onclick="jumpToDish(\'' + d.ingredients.join(',') + '\',\'' + d.methods.join(',') + '\')">' + d.name + '</div>';
+        html += '<div class="dish-meta">' + methodNames.join('\u3001') + ' | ' + d.desc + '</div>';
+        html += '</div>';
+      }
+      list.innerHTML = html;
+    }
+
+    // ======= 侧边栏：已选食材的导向菜品 =======
+    function updateSidebarDishes() {
+      var container = document.getElementById('guideDishes');
+      var list = document.getElementById('guideDishList');
+
+      if (selected.length === 0) {
+        container.style.display = 'none';
+        return;
+      }
+      container.style.display = 'block';
+
+      var dishes = getDishesForIngredient(selected);
+
+      function progressColor(p) {
+        if (p >= 100) return '#4CAF50';
+        if (p >= 60) return '#FFC107';
+        return '#FF6B35';
+      }
+
+      if (dishes.length === 0) {
+        var randIdx = Math.floor(Math.random() * SPECIAL_COMBOS.length);
+        var rc = SPECIAL_COMBOS[randIdx];
+        var extra = [];
+        for (var i = 0; i < rc.ingredients.length; i++) {
+          if (selected.indexOf(rc.ingredients[i]) === -1) {
+            var ig = getIngredient(rc.ingredients[i]);
+            extra.push(ig ? ig.name : rc.ingredients[i]);
+          }
+        }
+        var extraHtml = (extra.length > 0) ? ('\u8FD8\u9700: ' + extra.join('\u3001')) : '';
+        html = [];
+        html.push('<div class="sidebar-dish">');
+        html.push('<div style="color:var(--text-light);font-size:0.82rem;">你的组合暂时没有完全匹配的经典菜——<br><strong style="color:var(--primary);">你正在创造新菜！</strong> \uD83C\uDF89</div>');
+        html.push('</div>');
+        html.push('<div class="sidebar-dish">');
+        html.push('<div class="dish-title" onclick="jumpToDish(\'' + rc.ingredients.join(',') + '\',\'' + rc.methods.join(',') + '\')">' + rc.name + '</div>');
+        html.push('<div class="dish-meta">试试这道经典！' + extraHtml + '</div>');
+        if (rc.method_detail) html.push('<div class="dish-detail">\uD83D\uDCDD ' + rc.method_detail + '</div>');
+        if (rc.taste) html.push('<div class="dish-detail">\uD83D\uDC45 ' + rc.taste + '</div>');
+        html.push('</div>');
+        list.innerHTML = html.join('');
+        return;
+      }
+
+      var shown = dishes.slice(0, 6);
+      var html = [];
+      for (var i = 0; i < shown.length; i++) {
+        var d = shown[i];
+        var isExact = (d.matchType === 'exact');
+        var pct = d.progress;
+        var pctColor = progressColor(pct);
+
+        var badge = isExact
+          ? '<span class="match-badge match-exact">\u2705 \u5C31\u662F\u5B83\uFF01</span>'
+          : '<span class="match-badge match-partial">\u2795 \u8FD8\u9700: ' + d.missing.join('\u3001') + '</span>';
+
+        var methodNames = [];
+        for (var j = 0; j < d.methods.length; j++) {
+          var m = getMethod(d.methods[j]);
+          methodNames.push(m ? m.name : d.methods[j]);
+        }
+
+        html.push('<div class="sidebar-dish">');
+        html.push('<div class="dish-title" onclick="jumpToDish(\'' + d.ings.join(',') + '\',\'' + d.methods.join(',') + '\')">' + d.name + '</div>');
+        html.push('<div class="dish-meta">' + methodNames.join('\u3001') + ' | ' + d.desc + '</div>');
+        html.push(badge);
+        html.push('<div class="progress-container"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%;background:' + pctColor + ';"></div></div><span class="progress-label" style="color:' + pctColor + ';">' + pct + '%</span></div>');
+        if (d.method_detail) html.push('<div class="dish-detail">\uD83D\uDCDD ' + d.method_detail + '</div>');
+        if (d.taste) html.push('<div class="dish-detail">\uD83D\uDC45 ' + d.taste + '</div>');
+        html.push('</div>');
+      }
+      list.innerHTML = html.join('');
+    }
+
+    // ======= 跳转 =======
+    function jumpToDish(ingsStr, methodsStr) {
+      window.location.href = buildNextURL('结果页.html', ingsStr.split(','), methodsStr.split(','));
+    }
+
+    function goBack() { window.location.href = 'index.html'; }
+    function goNext() {
+      if (selected.length < 1) return;
+      window.location.href = buildNextURL('烹饪方式.html', selected, []);
+    }
+
+    // ======= 启动 =======
+    initFilters();
+    renderGrid();
+    renderRandomDishes();
+  </script>
+</body>
+</html>

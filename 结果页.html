@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>你的专属菜品</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .result-wrapper { max-width: 720px; margin: 0 auto; }
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .dish-hero {
+      background: linear-gradient(135deg, #FFF0E8, #FFD8BF, #FFE0CC);
+      border-radius: 20px;
+      padding: 36px 28px; text-align: center;
+      margin-bottom: 16px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 6px 30px rgba(199, 81, 43, 0.12);
+    }
+    .dish-hero::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 150px; height: 150px; border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+    }
+    .dish-hero .dish-emoji { font-size: 3.2rem; }
+    .dish-hero .dish-name { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 10px 0 6px; }
+    .dish-hero .dish-desc { color: #888; font-size: 0.95rem; }
+    .review-card {
+      background: white; border-radius: 20px;
+      padding: 28px; margin-bottom: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      text-align: center;
+    }
+    .review-card .review-text { font-size: 0.98rem; line-height: 1.9; color: var(--text); }
+    .tag-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: white; padding: 4px 12px;
+      border-radius: 20px; font-size: 0.82rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .tag.method-tag { background: #E8F4FD; }
+    .real-food-card {
+      background: linear-gradient(135deg, #F5F9FF, #EBF3FF);
+      border-radius: 20px;
+      border-left: 4px solid var(--secondary);
+      padding: 24px; margin-bottom: 16px;
+    }
+    .real-food-card .real-name { font-size: 1.2rem; font-weight: 700; color: var(--secondary); }
+    .real-food-card p { color: #555; font-size: 0.92rem; margin-top: 8px; line-height: 1.7; }
+    .random-fallback {
+      background: linear-gradient(135deg, #F5F0FF, #EDE4FF);
+      border-radius: 20px;
+      padding: 24px; margin-bottom: 16px;
+    }
+    .result-actions { display: flex; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container result-wrapper">
+    <div class="progress-bar">
+      <div class="step done"><span class="step-num">&#10003;</span> 开始</div>
+      <div class="step-divider"></div>
+      <div class="step done"><span class="step-num">&#10003;</span> 选食材</div>
+      <div class="step-divider"></div>
+      <div class="step done"><span class="step-num">&#10003;</span> 烹饪方式</div>
+      <div class="step-divider"></div>
+      <div class="step active"><span class="step-num">&#10003;</span> 结果</div>
+    </div>
+
+    <div id="resultContent"></div>
+
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="randomAgain()">再来一次随机 &#127922;</button>
+      <button class="btn btn-secondary" onclick="rechooseMethod()">换种做法 &#127859;</button>
+      <button class="btn btn-secondary" style="background:var(--secondary-light);" onclick="restart()">重新选食材 &#128221;</button>
+      <button class="btn btn-outline" onclick="endIt()">回到首页 &#128075;</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    var params = getSelectionFromURL();
+    var ingredients = params.ingredients;
+    var methods = params.methods;
+
+    var CAT_COLORS = {
+      '\u7D20\u83DC': '#2E7D32',
+      '\u8089\u7C7B': '#C62828',
+      '\u6D77\u9C9C': '#1565C0',
+      '\u4E3B\u98DF': '#F57F17',
+      '\u8C03\u6599': '#7B1FA2'
+    };
+
+    function getDishEmoji(r) {
+      var ingIds = [];
+      for (var i = 0; i < r.ingredientData.length; i++) ingIds.push(r.ingredientData[i].id);
+      var methodIds = [];
+      for (var j = 0; j < r.methodData.length; j++) methodIds.push(r.methodData[j].id);
+
+      var meatIds = ['pork_belly', 'pork_lean', 'beef', 'brisket', 'lamb', 'ribs', 'chicken_thigh', 'chicken_breast', 'chicken_wings', 'duck', 'bacon', 'ham', 'pork_trotter'];
+      var seafoodIds = ['shrimp', 'crab', 'lobster', 'salmon', 'fish', 'grass_carp', 'clam', 'scallop', 'squid', 'ribbonfish'];
+      var soupMethods = ['soup', 'boil'];
+      var fryMethods = ['deep_fry', 'pan_fry'];
+      var roastMethods = ['roast', 'bake'];
+      var coldMethods = ['cold_mix', 'cure'];
+
+      function anyInList(items, list) {
+        for (var i = 0; i < items.length; i++) {
+          if (list.indexOf(items[i]) !== -1) return true;
+        }
+        return false;
+      }
+
+      if (r.ingredientData.length >= 4) return '\uD83C\uDF72';
+      if (anyInList(ingIds, seafoodIds)) {
+        if (anyInList(methodIds, soupMethods)) return '\uD83C\uDF75';
+        if (anyInList(methodIds, roastMethods)) return '\uD83E\uDDC0';
+        if (anyInList(methodIds, fryMethods)) return '\uD83C\uDF64';
+        return '\uD83E\uDD90';
+      }
+      if (anyInList(ingIds, meatIds)) {
+        if (anyInList(methodIds, soupMethods)) return '\uD83E\uDD58';
+        if (anyInList(methodIds, roastMethods)) return '\uD83C\uDF56';
+        if (anyInList(methodIds, fryMethods)) return '\uD83C\uDF57';
+        return '\uD83E\uDD69';
+      }
+      if (anyInList(methodIds, coldMethods)) return '\uD83E\uDD57';
+      if (anyInList(methodIds, soupMethods)) return '\uD83C\uDF5C';
+      if (anyInList(methodIds, roastMethods)) return '\uD83D\uDD25';
+      return '\uD83C\uDF7D\uFE0F';
+    }
+
+    if (!ingredients.length || !methods.length) {
+      document.getElementById('resultContent').innerHTML = '<div class="error-page"><h2>\uD83D\uDE05 \u597D\u50CF\u8D70\u4E22\u4E86</h2><p>没有收到你的食材和烹饪方式信息。</p><a href="index.html" class="btn btn-primary">回到首页</a></div>';
+    } else {
+      var result = generateResult(ingredients, methods);
+
+      // 食材标签（品类色）
+      var ingTags = [];
+      for (var i = 0; i < result.ingredientData.length; i++) {
+        var ing = result.ingredientData[i];
+        var col = CAT_COLORS[ing.category] || '#777';
+        ingTags.push('<span class="tag" style="background:' + col + '15;color:' + col + ';">' + ing.emoji + ' ' + ing.name + '</span>');
+      }
+
+      var methodTags = [];
+      for (var j = 0; j < result.methodData.length; j++) {
+        var m = result.methodData[j];
+        methodTags.push('<span class="tag method-tag">' + m.emoji + ' ' + m.name + '</span>');
+      }
+
+      // 真实食物
+      var realFoodHtml;
+      if (result.realFood) {
+        realFoodHtml = '<div class="section-title">\uD83D\uDCD6 \u4F60\u77E5\u9053\u5417\uFF1F</div><div class="real-food-card"><div class="real-name">' + result.realFood.name + '</div><p>' + result.realFood.info + '</p></div>';
+      } else {
+        var randIdx = Math.floor(Math.random() * REAL_FOOD_MAP.length);
+        var rf = REAL_FOOD_MAP[randIdx];
+        realFoodHtml = '<div class="section-title">\uD83C\uDF1F \u4F60\u521B\u9020\u4E86\u4E00\u9053\u65B0\u83DC\uFF01</div><div class="random-fallback"><p style="font-size:0.95rem;line-height:1.7;margin-bottom:12px;">历史上没有完全相同的菜记录——你是原创者！\uD83C\uDF89<br>不过说到烹饪，这道经典菜也许能给你灵感：</p><div style="font-size:1.3rem;font-weight:700;color:var(--secondary);">' + rf.name + '</div><p style="margin-top:8px;line-height:1.7;">' + rf.info + '</p></div>';
+      }
+
+      // 搭配分析（扩展池：8组×5条=40条，每条~40字务实风格）
+      var analysisPool = {
+        ing1: [
+          '只选一种食材，是自信也是勇气。不需要复杂的配菜来掩饰，好食材自己会说话。你的选择透露出一种笃定：简单，就是最好的料理哲学。',
+          '一个人吃饭的最高境界就是取悦自己。一种食材，没有多余的干扰，你能完整地品尝它从生到熟的变化，这种专注本身就是一种享受。',
+          '你选了单一食材，说明你懂得「减法比加法更难」这个道理。真正的高手，往往能用最朴素的方式把一样东西做到极致。',
+          '没有配菜的喧宾夺主，你就是想让这种食材当绝对的主角。别怕单调——好的食材，值得你为它单独开一场演出。',
+          '大道至简，知易行难。你能在琳琅满目的食材中只取一样，这份克制比什么都珍贵。这一锅，干净利落，全是精华。',
+        ],
+        ing2: [
+          '两种食材一锅出，关键是让它们互相成就而不是互相抢戏。你选的这对组合，看起来就很搭，像是老朋友重逢，谁也不会让谁尴尬。',
+          '配菜界有句老话：好的搭配是1+1>2。你选的这两样，各自有各自的风味，但在锅里遇见之后，一定能让对方变得更好。',
+          '不加第三种食材的选择，说明你懂得「足够就好」的道理。两种食材，各自做好自己的本分，简单却有章法，平淡却见真章。',
+          '黄金搭档往往不是刻意安排的，而是直觉告诉你的。你选的这两种食材，放在一起就有一种「本来就该这样」的默契。',
+          '两种食材就像双人舞，谁进谁退、谁为主谁为辅，心里都有数。你的选择看得出分寸感——不抢不争，一起出彩。',
+        ],
+        ing3: [
+          '三种食材下锅，已经算得上丰富。你的搭配看起来有层次——有的提供香气，有的负责口感，有的在味道上做了点睛之笔。',
+          '三种食材各司其职，就像一个小团队。有负责主味的、有负责提鲜的、有负责增加口感的，搭配得当就是一盘好菜。',
+          '三样食材组合在一起，最怕的就是各自为政。但从你的选择来看，它们各安其位、互相补充，不会让人觉得杂乱无章。',
+          '三足鼎立的结构是最稳定的。你选了三种，说明你在丰富和克制之间找到了平衡——比单调多了一些层次，比杂乱多了一份秩序。',
+          '三种食材各有特点，放在一起能不能出彩，考验的是搭配的功夫。你的选择看起来很有想法，不是随便凑数的。',
+        ],
+        ing4: [
+          '四种食材，已经是一道正菜的阵容了。你选的每一样都有它的作用——有人提供底味，有人撑起口感，有人负责提亮整道菜的层次。',
+          '四样食材一字排开，就像一支四重奏乐队。每个人都有自己的旋律，但合在一起就是一首完整的曲子——前提是指挥得当。',
+          '选了四种食材，说明你不是那种畏手畏脚的人。你想让这道菜丰满、有料、能吃出不同的层次感，这个思路本身就是大厨级别的。',
+          '四种食材搭配得当的话，每一口吃到的内容都不一样。这种有层次感的吃法，最能体现一道菜的用心程度。你很会吃。',
+          '食材越多越考验搭配的功力。你的四种选择看起来不是随手抓的，每一样应该都有它的道理——做出来应该不简单。',
+        ],
+        ing5: [
+          '五种食材，满汉全席的配置！你这道菜端出来，光是看食材就知道分量不轻。前提是处理好每种食材的出场顺序和火候。',
+          '你全都要的豪气令人佩服。五样食材一锅出，每一种都要在正确的时间下锅，这需要经验，但也值得期待——一定会很热闹。',
+          '选了五种食材的你，属于厨房里的冒险家。你想把所有喜欢的东西都放进锅里，让它们在一锅之中各显神通，哪怕混乱也是一种快乐。',
+          '五种食材排列组合，意味着这道菜有可能出现多种口感和味道的叠加。如果火候到位，这就是一顿值得记很久的大餐。',
+          '不纠结不犹豫全部都要，这种态度放在做菜上是大气。五种食材一起上阵，做好了一定是道硬菜，做不好也是段有趣的回忆。',
+        ],
+        method1: [
+          '你只选用了一种烹饪方式，说明你选择先把这一种技法练透。与其样样通样样松，不如一招鲜吃遍天——专注本身就很专业。',
+          '一种做法贯穿始终，没有花哨的转换，没有多余的步骤。你追求的是纯粹——让这一种烹饪技法把食材的味道完整呈现出来。',
+          '只用一种方式烹饪，意味着你信任这种技法足够驾驭你选的食材。这种专注和信任，往往是做出一道好菜的前提。',
+          '不搞多种做法混搭，你走的是专精路线。一种火候，一种手法，从头到尾把味道做到统一，干净利落。',
+          '单一烹饪方式不代表单调，而是代表你对这种做法的掌握已经到了不用花里胡哨就能做出好味道的程度。稳扎稳打，最见功底。',
+        ],
+        method2: [
+          '两种烹饪方式结合使用，往往能创造出单一做法达不到的效果。比如先煎后炖、先炸再炒——方式的变化带来味觉的层次感。',
+          '一菜两做，心思巧妙。先用一种方式处理食材让它定型或上色，再用另一种方式让它入味——这是很多大厨才会用的手法。',
+          '两种做法的交替使用，说明你很清楚每种食材在什么时候需要什么样的处理。这种判断力，比会十种做法更难得。',
+          '从一种烹饪方式过渡到另一种，中间的火候把控是关键。你选择了两步走的路线，说明你对做菜有自己的理解和追求。',
+          '双管齐下往往能让一道菜的质感更丰富：表面焦香内里嫩滑，或者外层入味内里保留本味。不同做法碰撞出的火花，才是最精彩的部分。',
+        ],
+        method3: [
+          '三种烹饪方式轮番上阵，操作难度已经不低了。每一种方式都需要不同的火候和时间安排，能做到不乱，需要经验。',
+          '厨艺全才的配置！三种做法集于一道菜，意味着这道菜在口感上至少有三层变化。从脆到嫩到糯，层层递进，想想就馋。',
+          '三种做法齐上阵，属于烹饪界的重工业级别。你选的这条路虽然操作复杂，但一旦成功，就是一道让人印象深刻的大菜。',
+          '三种烹饪方式的组合，考验的是统筹能力——什么先做、什么后做、什么时候转换手法，每一步都得算好。你选的是一种有挑战性的做法。',
+          '蒸煮炒炸样样都来一点，这样做出来的菜通常层次感极强。不过也得注意各步骤不能互相干扰，操作台上可是一场硬仗。',
+        ],
+      };
+
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      var ingCount = result.ingredientData.length;
+      var methodCount = result.methodData.length;
+      var ingKey = 'ing' + Math.min(ingCount, 5);
+      var methodKey = 'method' + Math.min(methodCount, 3);
+      var comboSynergyHtml = pick(analysisPool[ingKey]) + ' ' + pick(analysisPool[methodKey]);
+
+      var container = document.getElementById('resultContent');
+      var html = [];
+
+      // ① 菜品主卡
+      html.push('<div class="dish-hero">');
+      html.push('<div class="dish-emoji">' + getDishEmoji(result) + '</div>');
+      html.push('<div class="dish-name">' + result.dishName + '</div>');
+      html.push('<div class="dish-desc">' + result.dishDesc + '</div>');
+      html.push('<div class="tag-strip">' + ingTags.join('') + '</div>');
+      html.push('<div class="tag-strip" style="margin-top:10px;">' + methodTags.join('') + '</div>');
+      html.push('</div>');
+
+      // ② 暖心简评
+      html.push('<div class="section-title">\uD83D\uDCAC \u7ED9\u4F60\u7684\u8BDD</div>');
+      html.push('<div class="review-card"><div class="review-text">' + result.review + '</div></div>');
+
+      // ③ 搭配分析
+      html.push('<div class="section-title">\uD83E\uDDE9 \u642D\u914D\u5206\u6790</div>');
+      html.push('<div class="review-card" style="text-align:left;padding:20px 28px;"><p style="line-height:1.8;color:var(--text);">' + comboSynergyHtml + '</p></div>');
+
+      // ④ 真实食物
+      html.push(realFoodHtml);
+
+      container.innerHTML = html.join('');
+    }
+
+    function restart() { window.location.href = '食材选择.html'; }
+    function rechooseMethod() {
+      // 保留当前食材，回到烹饪方式页
+      window.location.href = buildNextURL('烹饪方式.html', ingredients, []);
+    }
+    function randomAgain() { window.location.href = getRandomResultURL(); }
+    function endIt() { window.location.href = 'index.html'; }
+  </script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>选择烹饪方式</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-with-sidebar { display: flex; gap: 20px; align-items: flex-start; }
+    .main-area { flex: 1; min-width: 0; }
+    .sidebar { width: 270px; flex-shrink: 0; position: sticky; top: 20px; }
+    .sidebar-card {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      padding: 16px;
+      margin-bottom: 14px;
+      border-left: 3px solid var(--primary-light);
+    }
+    .sidebar-card h3 {
+      font-size: 0.82rem; font-weight: 700; color: var(--secondary);
+      margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+    }
+    .sidebar-dish { padding: 9px 0; border-bottom: 1px solid #F0F0F0; }
+    .sidebar-dish:last-child { border-bottom: none; }
+    .sidebar-dish .dish-title { font-weight: 700; font-size: 0.86rem; color: var(--primary); cursor: pointer; }
+    .sidebar-dish .dish-title:hover { text-decoration: underline; color: #E55A2B; }
+    .sidebar-dish .dish-meta { font-size: 0.7rem; color: var(--text-light); margin-top: 2px; line-height: 1.5; }
+    .sidebar-dish .dish-detail {
+      font-size: 0.68rem; color: #999; margin-top: 3px;
+      line-height: 1.5; background: #FAFAFA;
+      border-radius: 6px; padding: 4px 8px;
+    }
+    .match-badge { display: inline-block; font-size: 0.6rem; padding: 1px 8px; border-radius: 10px; margin-top: 3px; }
+    .match-exact { background: #E8F5E9; color: #2E7D32; }
+    .match-partial { background: #FFF3E0; color: #E65100; }
+    .progress-container { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .progress-bar-bg { flex: 1; height: 5px; background: #EDEDED; border-radius: 3px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+    .progress-label { font-size: 0.68rem; font-weight: 700; min-width: 30px; text-align: right; }
+    /* 烹饪方式卡片缩小 */
+    .main-area .grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+    .main-area .card { padding: 12px 8px; }
+    .main-area .card .emoji { font-size: 1.8rem; }
+    .main-area .card .name { font-size: 0.85rem; }
+    .main-area .card .desc { font-size: 0.7rem; }
+    /* 食材大卡片回顾 */
+    .ingredient-bar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin: 10px 0 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .ingredient-bar-title {
+      width: 100%;
+      font-size: 0.78rem; font-weight: 700; color: var(--text-light);
+      margin-bottom: 2px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .ingredient-bar-card {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .ingredient-bar-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .ingredient-bar-card .remove-icon {
+      font-size: 0.7rem; opacity: 0.4;
+      margin-left: 2px;
+    }
+    .ingredient-bar-card:hover .remove-icon {
+      opacity: 1;
+      color: #C62828;
+    }
+    /* 搜索框 */
+    .method-search {
+      width: 100%;
+      padding: 8px 14px;
+      border: 1.5px solid #DDD;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+    .method-search:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.15);
+    }
+    @media (max-width: 768px) {
+      .page-with-sidebar { flex-direction: column; }
+      .sidebar { width: 100%; position: static; }
+      .main-area .grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+      .main-area .card { padding: 10px 6px; }
+      .main-area .card .emoji { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="progress-bar">
+      <div class="step done"><span class="step-num">&#10003;</span> 开始</div>
+      <div class="step-divider"></div>
+      <div class="step done"><span class="step-num">&#10003;</span> 选食材</div>
+      <div class="step-divider"></div>
+      <div class="step active"><span class="step-num">2</span> 烹饪方式</div>
+      <div class="step-divider"></div>
+      <div class="step"><span class="step-num">3</span> 结果</div>
+    </div>
+
+    <div class="page-with-sidebar">
+      <div class="main-area">
+        <div class="header" style="padding-top:0;">
+          <h1>&#127739; 选择烹饪方式</h1>
+          <p class="subtitle">选 1~3 种你想用的做法</p>
+        </div>
+
+        <!-- 食材大卡片回顾（可点击回退） -->
+        <div class="ingredient-bar" id="ingredientBar">
+          <div class="ingredient-bar-title">&#129472; 已选食材（点击可移除）</div>
+          <div id="ingredientCards"></div>
+        </div>
+
+        <div class="selection-hint">
+          已选 <strong id="countDisplay">0</strong> 种烹饪方式（至少 1 种，最多 3 种）
+        </div>
+
+        <!-- 烹饪方式搜索 -->
+        <input type="text" class="method-search" id="methodSearch" placeholder="&#128269; 搜索烹饪方式..." oninput="filterMethods(this.value)">
+
+        <div class="grid" id="methodGrid"></div>
+        <div class="actions">
+          <button class="btn btn-outline" onclick="goBack()">&#8592; 返回选食材</button>
+          <button class="btn btn-primary" id="nextBtn" disabled onclick="goNext()">看看结果 &#8594;</button>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="sidebar-card" id="guideDishes">
+          <h3>&#129463; 你的食材可以做成</h3>
+          <div id="guideDishList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    var params = getSelectionFromURL();
+    var ingredients = (params.ingredients || []).slice(); // 拷贝
+    var selected = [];
+    var methodFilter = '';
+
+    if (!ingredients.length) {
+      window.location.href = '食材选择.html';
+    }
+
+    var CAT_COLORS = {
+      '\u7D20\u83DC': '#2E7D32',
+      '\u8089\u7C7B': '#C62828',
+      '\u6D77\u9C9C': '#1565C0',
+      '\u4E3B\u98DF': '#F57F17',
+      '\u8C03\u6599': '#7B1FA2'
+    };
+
+    function getCatColor(cat) { return CAT_COLORS[cat] || '#777'; }
+
+    // ======= 食材大卡片回顾（可点击移除回退） =======
+    function renderIngredientBar() {
+      var container = document.getElementById('ingredientCards');
+      var html = [];
+      for (var i = 0; i < ingredients.length; i++) {
+        var ing = getIngredient(ingredients[i]);
+        if (!ing) continue;
+        var col = getCatColor(ing.category);
+        html.push('<div class="ingredient-bar-card" style="background:' + col + '18;color:' + col + ';" onclick="removeIngredient(' + i + ')" title="点击移除\u2192回到食材页">');
+        html.push(ing.emoji + ' ' + ing.name);
+        html.push('<span class="remove-icon">&#10005;</span>');
+        html.push('</div>');
+      }
+      container.innerHTML = html.join('');
+    }
+
+    // 移除食材 → 回到食材页（带剩余食材）
+    function removeIngredient(idx) {
+      ingredients.splice(idx, 1);
+      if (ingredients.length === 0) {
+        window.location.href = buildNextURL('食材选择.html', [], []);
+        return;
+      }
+      renderIngredientBar();
+      updateSidebar();
+    }
+
+    // ======= 烹饪方式搜索 =======
+    function filterMethods(query) {
+      methodFilter = query.trim().toLowerCase();
+      renderGrid();
+    }
+
+    // ======= 渲染烹饪方式（支持搜索过滤） =======
+    function renderGrid() {
+      var grid = document.getElementById('methodGrid');
+      var html = [];
+      var anyVisible = false;
+      for (var i = 0; i < COOKING_METHODS.length; i++) {
+        var m = COOKING_METHODS[i];
+        // 搜索过滤
+        if (methodFilter !== '' && m.name.indexOf(methodFilter) === -1 && m.desc.indexOf(methodFilter) === -1) {
+          continue;
+        }
+        anyVisible = true;
+        var isSel = (selected.indexOf(m.id) !== -1);
+        html.push('<div class="card' + (isSel ? ' selected' : '') + '" onclick="toggleMethod(\'' + m.id + '\')">');
+        html.push('<span class="emoji">' + m.emoji + '</span>');
+        html.push('<span class="name">' + m.name + '</span>');
+        html.push('<span class="desc">' + m.desc + '</span>');
+        html.push('</div>');
+      }
+      grid.innerHTML = anyVisible ? html.join('') : '<div style="text-align:center;padding:20px;color:var(--text-light);">没有找到「' + methodFilter + '」相关的烹饪方式</div>';
+    }
+
+    function toggleMethod(id) {
+      var idx = selected.indexOf(id);
+      if (idx >= 0) { selected.splice(idx, 1); }
+      else {
+        if (selected.length >= 3) {
+          alert('最多选 3 种烹饪方式哦！先取消一个再选新的吧 \uD83D\uDE0A');
+          return;
+        }
+        selected.push(id);
+      }
+      updateUI();
+      updateSidebar();
+    }
+
+    function updateUI() {
+      document.getElementById('countDisplay').textContent = selected.length;
+      document.getElementById('nextBtn').disabled = (selected.length < 1);
+      renderGrid();
+    }
+
+    // ======= 侧边栏（与原来相同） =======
+    function updateSidebar() {
+      var list = document.getElementById('guideDishList');
+      var dishes = getDishesForIngredient(ingredients);
+
+      if (dishes.length === 0) {
+        list.innerHTML = '<div class="sidebar-empty">\uD83C\uDF89 你的组合正在创造新菜！</div>';
+        return;
+      }
+
+      if (selected.length > 0) {
+        dishes.sort(function(a, b) {
+          var aMatch = false, bMatch = false;
+          for (var i = 0; i < a.methods.length; i++) { if (selected.indexOf(a.methods[i]) !== -1) { aMatch = true; break; } }
+          for (var j = 0; j < b.methods.length; j++) { if (selected.indexOf(b.methods[j]) !== -1) { bMatch = true; break; } }
+          if (aMatch && !bMatch) return -1;
+          if (!aMatch && bMatch) return 1;
+          return b.progress - a.progress;
+        });
+      }
+
+      var shown = dishes.slice(0, 6);
+      var html = [];
+      for (var i = 0; i < shown.length; i++) {
+        var d = shown[i];
+        var isExact = (d.matchType === 'exact');
+        var pct = d.progress;
+        var pctColor = (pct >= 100) ? '#4CAF50' : (pct >= 60 ? '#FFC107' : '#FF6B35');
+        var badge = isExact
+          ? '<span class="match-badge match-exact">\u2705 \u5C31\u662F\u5B83\uFF01</span>'
+          : '<span class="match-badge match-partial">\u2795 \u8FD8\u9700: ' + d.missing.join('\u3001') + '</span>';
+        var methodNames = [];
+        for (var j = 0; j < d.methods.length; j++) {
+          var mm = getMethod(d.methods[j]);
+          methodNames.push(mm ? mm.name : d.methods[j]);
+        }
+        var methodLabel = methodNames.join('\u3001');
+        if (selected.length > 0) {
+          var matchedMethods = [];
+          for (var k = 0; k < d.methods.length; k++) { if (selected.indexOf(d.methods[k]) !== -1) matchedMethods.push(d.methods[k]); }
+          if (matchedMethods.length > 0) {
+            var matchedNames = [];
+            for (var l = 0; l < matchedMethods.length; l++) {
+              var mname = getMethod(matchedMethods[l]);
+              matchedNames.push(mname ? mname.name : matchedMethods[l]);
+            }
+            methodLabel = (matchedMethods.length < d.methods.length)
+              ? methodNames.join('\u3001') + ' <span style="color:var(--primary);font-weight:600;">(\u2713' + matchedNames.join('\u3001') + ')</span>'
+              : methodNames.join('\u3001') + ' <span style="color:var(--success);font-weight:600;">(\u5168\u90E8\u5339\u914D\u2713)</span>';
+          }
+        }
+        html.push('<div class="sidebar-dish">');
+        html.push('<div class="dish-title" onclick="jumpToDish(\'' + d.ings.join(',') + '\',\'' + d.methods.join(',') + '\')">' + d.name + '</div>');
+        html.push('<div class="dish-meta">' + methodLabel + '</div>');
+        html.push(badge);
+        html.push('<div class="progress-container"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%;background:' + pctColor + ';"></div></div><span class="progress-label" style="color:' + pctColor + ';">' + pct + '%</span></div>');
+        if (d.method_detail) html.push('<div class="dish-detail">\uD83D\uDCDD ' + d.method_detail + '</div>');
+        if (d.taste) html.push('<div class="dish-detail">\uD83D\uDC45 ' + d.taste + '</div>');
+        html.push('</div>');
+      }
+      list.innerHTML = html.join('');
+    }
+
+    function jumpToDish(ingsStr, methodsStr) {
+      window.location.href = buildNextURL('结果页.html', ingsStr.split(','), methodsStr.split(','));
+    }
+
+    function goBack() {
+      window.location.href = buildNextURL('食材选择.html', ingredients, []);
+    }
+
+    function goNext() {
+      if (selected.length < 1) return;
+      window.location.href = buildNextURL('结果页.html', ingredients, selected);
+    }
+
+    renderIngredientBar();
+    renderGrid();
+    updateSidebar();
+  </script>
+</body>
+</html>

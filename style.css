@@ -1,0 +1,417 @@
+/* ============================================================
+   趣味做菜网站 - 全局样式（v0.3 美观优化版）
+   ============================================================ */
+
+:root {
+  --primary: #FF6B35;
+  --primary-light: #FF8F5E;
+  --primary-dark: #E55A2B;
+  --secondary: #C7512B;
+  --secondary-light: #E06A42;
+  --secondary-dark: #A33E1F;
+  --accent: #FFC857;
+  --bg-start: #FFF5EB;
+  --bg-end: #FFE4CC;
+  --card-bg: #FFFCF9;
+  --text: #2D1F1A;
+  --text-secondary: #6B4A3A;
+  --text-light: #A08070;
+  --success: #D4845A;
+  --success-light: #F0D6C0;
+  --border-radius: 14px;
+  --border-radius-lg: 20px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.07);
+  --shadow-hover: 0 8px 30px rgba(0,0,0,0.13);
+  --shadow-active: 0 6px 25px rgba(255, 107, 53, 0.25);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.15s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- 通用容器 ---- */
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+/* ---- 头部 ---- */
+.header { text-align: center; padding: 24px 0 16px; }
+.header h1 { font-size: 1.9rem; color: var(--secondary); }
+.header .subtitle { color: var(--text-light); font-size: 0.95rem; margin-top: 6px; }
+
+/* ---- 按钮 ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 32px; font-size: 1.05rem; font-weight: 600;
+  border: none; border-radius: 50px; cursor: pointer;
+  transition: var(--transition); text-decoration: none;
+  letter-spacing: 0.3px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white; box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(255,107,53,0.4);
+}
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-outline {
+  background: transparent; color: var(--secondary);
+  border: 2px solid var(--secondary);
+}
+.btn-outline:hover { background: var(--secondary); color: white; }
+/* 结果页重新手动搭配按钮 */
+.btn-secondary { background: var(--secondary); color: white; }
+.btn-secondary:hover { background: #003B6F; transform: translateY(-2px); }
+
+/* ---- 进度指示器 ---- */
+.progress-bar {
+  display: flex; justify-content: center; align-items: center;
+  gap: 10px; margin: 16px 0 24px;
+}
+.step { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--text-light); }
+.step .step-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+  background: #E0E0E0; color: white;
+  transition: var(--transition);
+}
+.step.active .step-num { background: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,53,0.2); }
+.step.done .step-num { background: var(--success); }
+.step.active { color: var(--primary); font-weight: 600; }
+.step.done { color: var(--success); }
+.step-divider { width: 28px; height: 2px; background: #E0E0E0; transition: var(--transition); }
+.step.active ~ .step-divider, .step.done ~ .step-divider { background: var(--primary); }
+
+/* ---- 卡片网格 ---- */
+.grid { display: grid; gap: 10px; margin: 16px 0; }
+
+.card {
+  background: var(--card-bg);
+  border: 2px solid #EEE;
+  border-radius: var(--border-radius);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,107,53,0.03));
+  opacity: 0; transition: var(--transition);
+}
+.card:hover {
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+}
+.card:hover::after { opacity: 1; }
+.card.selected {
+  border-color: var(--primary);
+  background: linear-gradient(135deg, #FFF5F0, #FFE8DD);
+  box-shadow: var(--shadow-active);
+}
+.card .emoji { font-size: 2rem; display: block; margin-bottom: 5px; }
+.card .name { font-size: 0.9rem; font-weight: 600; }
+.card .category-tag {
+  display: inline-block; font-size: 0.65rem; padding: 2px 8px;
+  border-radius: 20px; background: #F0F0F0; color: var(--text-light); margin-top: 3px;
+  transition: var(--transition-fast);
+}
+.card.selected .category-tag { background: rgba(255,107,53,0.15); color: var(--primary); }
+.card .desc { font-size: 0.7rem; color: var(--text-light); margin-top: 3px; line-height: 1.4; }
+
+/* ---- 底部操作区 ---- */
+.actions { display: flex; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
+
+/* ---- 计数提示 ---- */
+.selection-hint {
+  text-align: center; font-size: 0.88rem; color: var(--text-light);
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(6px);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  margin: 14px 0;
+}
+.selection-hint strong { color: var(--primary); }
+
+/* ---- 分类过滤 ---- */
+.filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0; }
+.filter-btn {
+  padding: 5px 14px; border: 1.5px solid #DDD; border-radius: 20px;
+  background: white; font-size: 0.82rem; cursor: pointer;
+  transition: var(--transition);
+}
+.filter-btn:hover { border-color: var(--primary-light); }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 8px rgba(255,107,53,0.25); }
+
+/* ---- 食材标签行 ---- */
+.ingredients-summary { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0; }
+.ingredient-tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: #F0F0F0; padding: 4px 10px; border-radius: 20px;
+  font-size: 0.82rem; transition: var(--transition);
+}
+
+/* ---- 侧边栏通用 ---- */
+.sidebar-card {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(8px);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.sidebar-card h3 {
+  font-size: 0.82rem; font-weight: 700; color: var(--secondary);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 5px;
+}
+.sidebar-dish { padding: 9px 0; border-bottom: 1px solid #F0F0F0; }
+.sidebar-dish:last-child { border-bottom: none; }
+.sidebar-dish .dish-title { font-weight: 700; font-size: 0.86rem; color: var(--primary); cursor: pointer; }
+.sidebar-dish .dish-title:hover { text-decoration: underline; color: var(--primary-dark); }
+.sidebar-dish .dish-meta { font-size: 0.7rem; color: var(--text-light); margin-top: 2px; line-height: 1.5; }
+.sidebar-dish .dish-detail {
+  font-size: 0.68rem; color: #999; margin-top: 3px;
+  line-height: 1.5; background: #FAFAFA;
+  border-radius: 6px; padding: 4px 8px;
+}
+.sidebar-empty { font-size: 0.78rem; color: var(--text-light); text-align: center; padding: 12px 0; }
+.match-badge { display: inline-block; font-size: 0.6rem; padding: 1px 8px; border-radius: 10px; margin-top: 3px; }
+.match-exact { background: #E8F5E9; color: #2E7D32; }
+.match-partial { background: #FFF3E0; color: #E65100; }
+
+/* ---- 进度条（侧边栏用） ---- */
+.progress-container { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.progress-bar-bg { flex: 1; height: 5px; background: #EDEDED; border-radius: 3px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+.progress-label { font-size: 0.68rem; font-weight: 700; min-width: 30px; text-align: right; }
+
+/* ---- 结果页 ---- */
+.result-wrapper { max-width: 720px; margin: 0 auto; }
+.section-title { font-size: 0.95rem; font-weight: 700; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+.dish-hero {
+  background: linear-gradient(135deg, #FFF0E8, #FFE0CC);
+  border-radius: var(--border-radius-lg);
+  padding: 36px 28px; text-align: center;
+  margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.dish-hero::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+}
+.dish-hero .dish-emoji { font-size: 3.2rem; }
+.dish-hero .dish-name { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 10px 0 6px; }
+.dish-hero .dish-desc { color: #888; font-size: 0.95rem; }
+
+.review-card {
+  background: white; border-radius: var(--border-radius-lg);
+  padding: 28px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.review-card .review-text { font-size: 0.98rem; line-height: 1.9; color: var(--text); }
+
+.tag-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: white; padding: 4px 12px;
+  border-radius: 20px; font-size: 0.82rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.tag.method-tag { background: #E8F4FD; }
+
+.real-food-card {
+  background: linear-gradient(135deg, #F5F9FF, #EBF3FF);
+  border-radius: var(--border-radius-lg);
+  border-left: 4px solid var(--secondary);
+  padding: 24px; margin-bottom: 16px;
+}
+.real-food-card .real-name { font-size: 1.2rem; font-weight: 700; color: var(--secondary); }
+.real-food-card p { color: var(--text-secondary); font-size: 0.92rem; margin-top: 8px; line-height: 1.7; }
+
+.random-fallback {
+  background: linear-gradient(135deg, #F5F0FF, #EDE4FF);
+  border-radius: var(--border-radius-lg);
+  padding: 24px; margin-bottom: 16px;
+}
+
+.result-actions { display: flex; justify-content: center; gap: 14px; margin: 28px 0; flex-wrap: wrap; }
+
+/* ---- 起始页 ---- */
+.hero {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 80vh; text-align: center; padding: 20px;
+  background: radial-gradient(circle at 50% 40%, #FFF5EC 0%, transparent 60%);
+}
+.hero .main-emoji { font-size: 4.5rem; margin-bottom: 16px; animation: bounce 2s ease-in-out infinite; }
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.hero h1 { font-size: 2.4rem; color: var(--secondary); margin-bottom: 8px; }
+.hero p { font-size: 1.05rem; color: var(--text-light); max-width: 420px; margin-bottom: 28px; }
+
+/* ---- 错误页 ---- */
+.error-page { text-align: center; padding: 60px 20px; }
+.error-page h2 { font-size: 1.6rem; color: var(--primary); margin-bottom: 14px; }
+.error-page p { color: var(--text-light); margin-bottom: 22px; }
+
+/* ---- 响应式 ---- */
+@media (max-width: 600px) {
+  .container { padding: 12px 14px 30px; }
+  .grid { gap: 8px; }
+  .card .emoji { font-size: 1.5rem; }
+  .card .name { font-size: 0.8rem; }
+  .dish-hero .dish-name { font-size: 1.5rem; }
+  .hero h1 { font-size: 1.7rem; }
+  .hero .main-emoji { font-size: 3.2rem; }
+  .header h1 { font-size: 1.5rem; }
+  .progress-bar { gap: 6px; }
+  .step { font-size: 0.7rem; }
+  .step-divider { width: 18px; }
+  .btn { padding: 10px 24px; font-size: 0.95rem; }
+}
+
+/* ===== 0.6 新增特效 ===== */
+
+/* ⑤ 页面加载淡入动画 */
+body { animation: pageFadeIn 0.3s ease; }
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 卡片入场逐帧动画 */
+.grid .card {
+  animation: cardPopIn 0.35s ease backwards;
+}
+.grid .card:nth-child(1) { animation-delay: 0.02s; }
+.grid .card:nth-child(2) { animation-delay: 0.04s; }
+.grid .card:nth-child(3) { animation-delay: 0.06s; }
+.grid .card:nth-child(4) { animation-delay: 0.08s; }
+.grid .card:nth-child(5) { animation-delay: 0.10s; }
+.grid .card:nth-child(6) { animation-delay: 0.12s; }
+.grid .card:nth-child(7) { animation-delay: 0.14s; }
+.grid .card:nth-child(8) { animation-delay: 0.16s; }
+@keyframes cardPopIn {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ⑥ 首页随机按钮悬浮特效 */
+.hero .btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.hero .btn-primary::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.hero .btn-primary:hover::after {
+  opacity: 1;
+}
+.hero .btn-primary:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 30px rgba(255,107,53,0.5);
+}
+
+/* 结果页按钮进场动画 */
+.result-actions .btn {
+  animation: btnSlideUp 0.4s ease backwards;
+}
+.result-actions .btn:nth-child(1) { animation-delay: 0.1s; }
+.result-actions .btn:nth-child(2) { animation-delay: 0.2s; }
+.result-actions .btn:nth-child(3) { animation-delay: 0.3s; }
+.result-actions .btn:nth-child(4) { animation-delay: 0.4s; }
+@keyframes btnSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 搜索框焦点高亮 */
+#searchBox:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.15);
+}
+
+/* 进度条进度动画 */
+.progress-bar-fill {
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 结果页卡片入场 */
+.result-card, .dish-hero, .review-card, .real-food-card, .random-fallback {
+  animation: cardFadeUp 0.45s ease backwards;
+}
+.result-card:nth-child(1), .dish-hero { animation-delay: 0.05s; }
+.result-card:nth-child(2), .review-card { animation-delay: 0.15s; }
+.result-card:nth-child(3), .random-fallback { animation-delay: 0.25s; }
+.result-card:nth-child(4), .real-food-card { animation-delay: 0.35s; }
+@keyframes cardFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 0.8 暖色特效 ===== */
+
+/* 选中卡片的温暖光晕 */
+.card.selected {
+  box-shadow: 0 6px 25px rgba(255, 107, 53, 0.3), inset 0 0 20px rgba(255, 107, 53, 0.05);
+}
+
+/* 侧边栏卡片暖色边 */
+.sidebar-card {
+  border-left: 3px solid var(--primary-light);
+}
+
+/* 按钮按压反馈 */
+.btn:active {
+  transform: scale(0.96) !important;
+}
+
+/* 分类按钮选中时暖色高亮 */
+.filter-btn.active {
+  box-shadow: 0 2px 10px rgba(255, 107, 53, 0.3);
+}
+
+/* 首页背景暖色光晕 */
+.hero {
+  background: radial-gradient(circle at 50% 35%, #FFE8D0 0%, #FFF5EB 40%, transparent 70%);
+}
+
+/* 结果页卡片 hover 微动 */
+.dish-hero, .review-card, .real-food-card, .random-fallback {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.dish-hero:hover, .review-card:hover, .real-food-card:hover, .random-fallback:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(199, 81, 43, 0.15);
+}
